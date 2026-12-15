@@ -1,4 +1,5 @@
 import functools
+import copy
 from unittest.mock import DEFAULT
 
 import nbformat
@@ -40,7 +41,7 @@ class testbook:
         self.client = TestbookNotebookClient(
             nbformat.read(nb, as_version=4)
             if not isinstance(nb, nbformat.NotebookNode)
-            else nb,
+            else copy.deepcopy(nb),
             timeout=timeout,
             allow_errors=allow_errors,
             kernel_name=kernel_name,
