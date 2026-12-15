@@ -79,26 +79,14 @@ class TestbookNotebookClient(NotebookClient):
         """
         Return data from execute_result outputs
         """
-
-        return [
-            output['data']
-            for output in cell['outputs']
-            if output['output_type'] == 'execute_result'
-        ]
+        return TestbookNode(cell).execute_result
 
     @staticmethod
     def _output_text(cell) -> str:
         if 'outputs' not in cell:
             raise ValueError('cell must be a code cell')
 
-        text = ''
-        for output in cell['outputs']:
-            if 'text' in output:
-                text += output['text']
-            elif 'data' in output and 'text/plain' in output['data']:
-                text += output['data']['text/plain']
-
-        return text.strip()
+        return TestbookNode(cell).output_text
 
     def _cell_index(self, tag: Union[int, str]) -> int:
         """
@@ -189,6 +177,27 @@ class TestbookNotebookClient(NotebookClient):
         """
         cell_index = self._cell_index(cell)
         return self._execute_result(self.nb['cells'][cell_index])
+
+    def cell_stdout(self, cell: Union[int, str]) -> str:
+        """
+        Return stdout stream output for cell at a given index or with a given tag
+        """
+        cell_index = self._cell_index(cell)
+        return TestbookNode(self.nb['cells'][cell_index]).stdout
+
+    def cell_stderr(self, cell: Union[int, str]) -> str:
+        """
+        Return stderr stream output for cell at a given index or with a given tag
+        """
+        cell_index = self._cell_index(cell)
+        return TestbookNode(self.nb['cells'][cell_index]).stderr
+
+    def cell_output_by_mimetype(self, cell: Union[int, str], mimetype: str) -> List[Any]:
+        """
+        Return rich output for cell at a given index or with a given tag
+        """
+        cell_index = self._cell_index(cell)
+        return TestbookNode(self.nb['cells'][cell_index]).get_rich_output(mimetype)
 
     def inject(
         self,
