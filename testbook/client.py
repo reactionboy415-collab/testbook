@@ -246,19 +246,20 @@ class TestbookNotebookClient(NotebookClient):
         code_cell = new_code_cell(lines)
         self.cells.insert(inject_idx, code_cell)
 
-        cell = (
-            TestbookNode(self.execute_cell(inject_idx))
-            if run
-            else TestbookNode(code_cell)
-        )
+        try:
+            cell = (
+                TestbookNode(self.execute_cell(inject_idx))
+                if run
+                else TestbookNode(code_cell)
+            )
 
-        if self._contains_error(cell):
-            eclass = self._get_error_class(cell.get('outputs')[0]['ename'])
-            evalue = cell.get('outputs')[0]['evalue']
-            raise TestbookRuntimeError(evalue, evalue, eclass)
-
-        if run and pop:
-            self.cells.pop(inject_idx)
+            if self._contains_error(cell):
+                eclass = self._get_error_class(cell.get('outputs')[0]['ename'])
+                evalue = cell.get('outputs')[0]['evalue']
+                raise TestbookRuntimeError(evalue, evalue, eclass)
+        finally:
+            if run and pop:
+                self.cells.pop(inject_idx)
 
         return cell
 
